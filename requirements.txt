@@ -1,0 +1,5 @@
+# core pipeline has no third-party dependencies (Python 3.9+)
+pytest>=7.0          # tests
+fastapi>=0.110       # optional: HTTP backend
+uvicorn>=0.29        # optional: HTTP backend
+anthropic>=0.30      # optional: real-model adapter
