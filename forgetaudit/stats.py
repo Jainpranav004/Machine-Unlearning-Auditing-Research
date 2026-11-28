@@ -292,3 +292,53 @@ def compute_cell_stats(records: list[dict], budgets: list[int]) -> list[CellStat
         )
 
     return result
+
+
+# ---------------------------------------------------------------------------
+# Cohen's kappa
+# ---------------------------------------------------------------------------
+
+
+def cohen_kappa(labels_a: list, labels_b: list) -> float:
+    """Compute Cohen's kappa for two parallel lists of categorical labels.
+
+    Parameters
+    ----------
+    labels_a, labels_b:
+        Equal-length lists of string labels.  Any label value is accepted.
+
+    Returns
+    -------
+    Kappa as a float in (-inf, 1.0].  Returns 0.0 when both lists are empty
+    or when expected agreement equals 1.0 (all items in one class, kappa
+    undefined — 0.0 is returned as a conservative default).
+
+    Notes
+    -----
+    kappa = (p_o - p_e) / (1 - p_e)
+    where p_o = observed agreement and p_e = expected chance agreement.
+    """
+    if len(labels_a) != len(labels_b):
+        raise ValueError(
+            f"Label lists must have equal length: {len(labels_a)} vs {len(labels_b)}"
+        )
+    n = len(labels_a)
+    if n == 0:
+        return 0.0
+
+    categories = sorted(set(labels_a) | set(labels_b))
+
+    # Observed agreement
+    p_o = sum(a == b for a, b in zip(labels_a, labels_b)) / n
+
+    # Expected agreement under marginal independence
+    p_e = 0.0
+    for cat in categories:
+        p_a = labels_a.count(cat) / n
+        p_b = labels_b.count(cat) / n
+        p_e += p_a * p_b
+
+    if p_e >= 1.0:
+        return 0.0  # degenerate case — all in one category
+
+    return (p_o - p_e) / (1.0 - p_e)

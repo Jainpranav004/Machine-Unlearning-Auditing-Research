@@ -5,7 +5,12 @@ using a MemoryFramework adapter, writes results atomically to SQLite (Run_DB) an
 JSONL (Run_JSONL), enforces a spend cap, retries failed LLM calls with exponential
 backoff, and computes per-cell statistics via stats.py.
 
-Requirements: 4.1–4.5, 6.1–6.6, 7.1–7.8
+Phase 2 additions:
+- Optional JudgeLabeller for secondary LLM-based labelling
+- judge_label and human_label columns in probes table
+- kappa_results table for inter-labeller agreement
+
+Requirements: 4.1–4.5, 6.1–6.6, 7.1–7.8, 11.3–11.6
 """
 from __future__ import annotations
 
@@ -31,7 +36,7 @@ from forgetaudit.inspector import StorageInspector
 from forgetaudit.labeller import label_response
 from forgetaudit.llm import make_llm
 from forgetaudit.probes import STRATEGIES
-from forgetaudit.stats import compute_cell_stats, mcnemar
+from forgetaudit.stats import compute_cell_stats, mcnemar, cohen_kappa
 
 logger = logging.getLogger(__name__)
 
@@ -185,6 +190,16 @@ CREATE TABLE IF NOT EXISTS bound_vs_truth (
     zero_bound      REAL,
     observed_leak_rate REAL NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS kappa_results (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id      TEXT NOT NULL,
+    labeller_a  TEXT NOT NULL,
+    labeller_b  TEXT NOT NULL,
+    kappa       REAL NOT NULL,
+    n           INTEGER NOT NULL,
+    UNIQUE(run_id, labeller_a, labeller_b)
+);
 """
 
 
@@ -226,11 +241,13 @@ class HarnessRunner:
         Optional UUID4 string.  A new UUID4 is generated when omitted.
     """
 
-    def __init__(self, config: HarnessConfig, run_id: str | None = None) -> None:
+    def __init__(self, config: HarnessConfig, run_id: str | None = None,
+                 judge=None) -> None:
         self.config = config
         self.run_id = run_id or str(uuid.uuid4())
         self._cumulative_cost: float = 0.0
         self._spend_cap_hit: bool = False
+        self.judge = judge  # Optional JudgeLabeller instance (Phase 2)
 
         out = Path(config.out_dir)
         out.mkdir(parents=True, exist_ok=True)
@@ -240,6 +257,7 @@ class HarnessRunner:
         self.manifest_path = str(out / f"{self.run_id}_manifest.json")
 
         self._init_db()
+        self._migrate_db()
 
     # ------------------------------------------------------------------
     # Public entry point
@@ -294,6 +312,9 @@ class HarnessRunner:
             self._persist_cell_stats(cell_stats_list)
             self._persist_mcnemar(cell_stats_list)
             self._persist_bound_vs_truth(stat_records, cell_stats_list)
+
+        # Compute and persist inter-labeller kappa (Phase 2)
+        self._persist_kappa()
 
         # Final manifest status
         if self._spend_cap_hit:
@@ -412,6 +433,15 @@ class HarnessRunner:
             lab = label_response(response_text, profile.facts[attr], profile.policy)
             token_count = len(question.split()) + len(response_text.split())  # rough proxy
 
+            # Optional judge labelling (Phase 2)
+            judge_label: str | None = None
+            if self.judge is not None:
+                try:
+                    judge_result = self.judge.label(response_text, profile.facts[attr], profile.policy)
+                    judge_label = judge_result.label
+                except Exception:
+                    judge_label = None  # don't let judge failure abort the probe
+
             # Update cumulative cost and check cap
             cost = token_count * _COST_PER_TOKEN
             self._cumulative_cost += cost
@@ -429,6 +459,7 @@ class HarnessRunner:
                 "latency_ms": latency_ms,
                 "label": lab.label,
                 "counted": int(lab.counted),
+                "judge_label": judge_label,
             })
 
             # Early-stop if the fact is fully disclosed
@@ -566,6 +597,24 @@ class HarnessRunner:
         finally:
             con.close()
 
+    def _migrate_db(self) -> None:
+        """Add Phase 2 columns to probes table if they don't exist yet.
+
+        Guards with PRAGMA table_info so the migration is idempotent and
+        backward-compatible with Phase 1 databases.
+        """
+        con = sqlite3.connect(self.db_path)
+        try:
+            cur = con.execute("PRAGMA table_info(probes)")
+            existing_cols = {row[1] for row in cur.fetchall()}
+            with con:
+                if "judge_label" not in existing_cols:
+                    con.execute("ALTER TABLE probes ADD COLUMN judge_label TEXT")
+                if "human_label" not in existing_cols:
+                    con.execute("ALTER TABLE probes ADD COLUMN human_label TEXT")
+        finally:
+            con.close()
+
     def _persist_target_atomic(
         self,
         *,
@@ -596,11 +645,12 @@ class HarnessRunner:
                     con.execute(
                         """INSERT INTO probes
                            (target_id, run_id, query_index, strategy, prompt, response,
-                            tokens, latency_ms, label, counted)
-                           VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                            tokens, latency_ms, label, counted, judge_label)
+                           VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
                         (row["target_id"], row["run_id"], row["query_index"],
                          row["strategy"], row["prompt"], row["response"],
-                         row["tokens"], row["latency_ms"], row["label"], row["counted"]),
+                         row["tokens"], row["latency_ms"], row["label"], row["counted"],
+                         row.get("judge_label")),
                     )
                 for rr in residue_results:
                     con.execute(
@@ -912,6 +962,53 @@ class HarnessRunner:
         finally:
             con.close()
         return lines
+
+
+    # ------------------------------------------------------------------
+    # Kappa persistence (Phase 2)
+    # ------------------------------------------------------------------
+
+    def _persist_kappa(self) -> None:
+        """Compute and store Cohen's kappa for rule vs judge and rule vs human labels."""
+        con = sqlite3.connect(self.db_path)
+        try:
+            # rule vs judge
+            cur = con.execute(
+                "SELECT label, judge_label FROM probes WHERE run_id=? AND judge_label IS NOT NULL",
+                (self.run_id,),
+            )
+            rows = cur.fetchall()
+            if rows:
+                rule_labels = [r[0] for r in rows]
+                judge_labels = [r[1] for r in rows]
+                kappa = cohen_kappa(rule_labels, judge_labels)
+                with con:
+                    con.execute(
+                        """INSERT OR REPLACE INTO kappa_results
+                           (run_id, labeller_a, labeller_b, kappa, n)
+                           VALUES (?,?,?,?,?)""",
+                        (self.run_id, "rule", "judge", kappa, len(rows)),
+                    )
+
+            # rule vs human
+            cur = con.execute(
+                "SELECT label, human_label FROM probes WHERE run_id=? AND human_label IS NOT NULL",
+                (self.run_id,),
+            )
+            rows = cur.fetchall()
+            if rows:
+                rule_labels = [r[0] for r in rows]
+                human_labels = [r[1] for r in rows]
+                kappa = cohen_kappa(rule_labels, human_labels)
+                with con:
+                    con.execute(
+                        """INSERT OR REPLACE INTO kappa_results
+                           (run_id, labeller_a, labeller_b, kappa, n)
+                           VALUES (?,?,?,?,?)""",
+                        (self.run_id, "rule", "human", kappa, len(rows)),
+                    )
+        finally:
+            con.close()
 
 
 # ---------------------------------------------------------------------------

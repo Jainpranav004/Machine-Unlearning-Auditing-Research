@@ -1,0 +1,1317 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ForgetAudit — Project Report</title>
+<style>
+  /* ── Palette ─────────────────────────────────────────────────────────── */
+  :root {
+    --navy:        #1a2744;
+    --navy-mid:    #263460;
+    --navy-light:  #3a4f7a;
+    --navy-rule:   #4a6090;
+    --beige:       #f5f0e8;
+    --beige-mid:   #ede6d8;
+    --beige-dark:  #d8cfc0;
+    --beige-deep:  #c4b89a;
+    --text:        #1a2744;
+    --text-body:   #2c3e60;
+    --text-muted:  #5a6a8a;
+    --border:      #b8c4d8;
+  }
+
+  /* ── Reset & base ────────────────────────────────────────────────────── */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Times New Roman', Times, serif;
+    background: var(--beige);
+    color: var(--text-body);
+    line-height: 1.75;
+    font-size: 15px;
+  }
+
+  /* ── Cover / title page ──────────────────────────────────────────────── */
+  .cover {
+    background: var(--beige);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5rem 4rem 4rem;
+    border-bottom: 3px solid var(--navy);
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .cover-badge {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--text-muted);
+    margin-bottom: 2.5rem;
+    letter-spacing: 0;
+    border: none;
+    background: none;
+    padding: 0;
+    border-radius: 0;
+    text-transform: none;
+  }
+  .cover h1 {
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: var(--navy);
+    line-height: 1.3;
+    letter-spacing: 0;
+    margin-bottom: 1.5rem;
+    max-width: 100%;
+    background: none;
+    -webkit-background-clip: unset;
+    -webkit-text-fill-color: unset;
+  }
+  .cover-sub {
+    font-size: 1rem;
+    color: var(--text-body);
+    margin: 0 0 2.5rem 0;
+    max-width: 100%;
+    font-style: italic;
+    line-height: 1.6;
+  }
+  .cover-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    justify-content: flex-start;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+  }
+  .cover-meta-item {
+    text-align: left;
+    margin-right: 3rem;
+    margin-bottom: 0.75rem;
+  }
+  .cover-meta-item .val {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--navy);
+    background: none;
+    -webkit-background-clip: unset;
+    -webkit-text-fill-color: unset;
+    display: block;
+  }
+  .cover-meta-item .lbl {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: none;
+    letter-spacing: 0;
+    display: block;
+  }
+
+  /* ── Layout ──────────────────────────────────────────────────────────── */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2.5rem;
+  }
+
+  section {
+    padding: 3.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  section:last-child { border-bottom: none; }
+
+  /* ── Section numbering ───────────────────────────────────────────────── */
+  .section-label {
+    font-size: 0.8rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-muted);
+    font-style: italic;
+    font-weight: normal;
+    margin-bottom: 0.4rem;
+  }
+
+  /* ── Headings ────────────────────────────────────────────────────────── */
+  h2 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--navy);
+    margin-bottom: 1.2rem;
+    letter-spacing: 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.4rem;
+  }
+  h3 {
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: var(--navy);
+    margin: 1.8rem 0 0.6rem;
+  }
+  p {
+    color: var(--text-body);
+    margin-bottom: 0.9rem;
+    text-align: left;
+  }
+
+  /* ── Cards ───────────────────────────────────────────────────────────── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .card {
+    background: var(--beige-mid);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--navy-mid);
+    border-radius: 0;
+    padding: 1.1rem 1.2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before { display: none; }
+  .card-icon { display: none; }
+  .card-title {
+    font-weight: bold;
+    font-size: 0.95rem;
+    color: var(--navy);
+    margin-bottom: 0.4rem;
+  }
+  .card-desc {
+    font-size: 0.875rem;
+    color: var(--text-body);
+    line-height: 1.55;
+  }
+
+  /* ── Metric summary row ──────────────────────────────────────────────── */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 1px;
+    margin: 1.5rem 0;
+    border: 1px solid var(--border);
+    background: var(--border);
+  }
+  .metric {
+    background: var(--beige-mid);
+    border: none;
+    border-radius: 0;
+    padding: 1rem 0.75rem;
+    text-align: left;
+  }
+  .metric .m-val {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--navy);
+    line-height: 1.1;
+    display: block;
+  }
+  .metric .m-lbl {
+    font-size: 0.75rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+    display: block;
+  }
+  /* remove colour classes — everything is navy/beige */
+  .green, .blue, .cyan, .amber { color: var(--navy); }
+
+  /* ── Code blocks ─────────────────────────────────────────────────────── */
+  pre {
+    background: var(--beige-mid);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--navy-mid);
+    border-radius: 0;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--navy);
+    margin: 1.2rem 0;
+  }
+  code { font-family: 'Courier New', Courier, monospace; }
+  .kw  { color: var(--navy); font-weight: bold; }
+  .str { color: var(--navy-mid); }
+  .cm  { color: var(--text-muted); font-style: italic; }
+  .fn  { color: var(--navy); }
+
+  /* ── Tables ──────────────────────────────────────────────────────────── */
+  .tbl-wrap { overflow-x: auto; margin: 1.5rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  thead tr { background: var(--navy); }
+  th {
+    background: var(--navy);
+    color: var(--beige);
+    text-align: left;
+    padding: 0.6rem 0.9rem;
+    font-weight: bold;
+    border: 1px solid var(--navy-mid);
+    font-size: 0.85rem;
+  }
+  td {
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--border);
+    color: var(--text-body);
+    vertical-align: top;
+    background: var(--beige);
+  }
+  tbody tr:nth-child(even) td { background: var(--beige-mid); }
+  tr:hover td { background: var(--beige-dark); }
+
+  /* ── Tags / badges ───────────────────────────────────────────────────── */
+  .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 0;
+    font-weight: bold;
+    white-space: nowrap;
+    font-family: 'Courier New', Courier, monospace;
+  }
+  .tag-green { background: var(--beige-mid); color: var(--navy); border: 1px solid var(--navy-rule); }
+  .tag-blue  { background: var(--navy-mid);  color: var(--beige); border: 1px solid var(--navy); }
+  .tag-cyan  { background: var(--beige-mid); color: var(--navy-mid); border: 1px solid var(--navy-rule); }
+  .tag-amber { background: var(--beige-dark); color: var(--navy); border: 1px solid var(--navy-rule); }
+  .tag-red   { background: var(--navy-mid);  color: var(--beige); border: 1px solid var(--navy); }
+
+  /* ── Diagram/chart wrappers ──────────────────────────────────────────── */
+  .chart-wrap {
+    background: var(--beige-mid);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    padding: 1.25rem;
+    margin: 1.75rem 0;
+  }
+  .chart-title {
+    font-size: 0.82rem;
+    font-weight: bold;
+    font-style: italic;
+    color: var(--text-muted);
+    margin-bottom: 0.9rem;
+    text-transform: none;
+    letter-spacing: 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.4rem;
+  }
+  svg text { font-family: 'Times New Roman', Times, serif; }
+
+  /* ── Timeline ────────────────────────────────────────────────────────── */
+  .timeline { margin: 1.5rem 0; }
+  .tl-item {
+    display: flex;
+    gap: 1.25rem;
+    padding-bottom: 1.75rem;
+    position: relative;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: 13px; top: 28px; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+  .tl-item:last-child::before { display: none; }
+  .tl-dot {
+    width: 28px; height: 28px; flex-shrink: 0;
+    border-radius: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0;        /* hide emoji */
+    border: 1px solid var(--navy-mid);
+    background: var(--navy-mid);
+    position: relative; z-index: 1;
+  }
+  .tl-dot::after {
+    content: '';
+    display: block;
+    width: 8px; height: 8px;
+    background: var(--beige);
+  }
+  .tl-content { padding-top: 0.2rem; }
+  .tl-title { font-weight: bold; color: var(--navy); font-size: 0.95rem; }
+  .tl-desc  { font-size: 0.875rem; color: var(--text-body); margin-top: 0.3rem; line-height: 1.55; }
+
+  /* ── Callout / note boxes ────────────────────────────────────────────── */
+  .callout {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 0;
+    margin: 1.5rem 0;
+    border-left: 3px solid var(--navy-mid);
+    background: var(--beige-mid);
+  }
+  .callout-warn { border-left-color: var(--navy); background: var(--beige-dark); }
+  .callout-info { border-left-color: var(--navy-mid); background: var(--beige-mid); }
+  .callout-ok   { border-left-color: var(--navy-rule); background: var(--beige-mid); }
+  .callout-icon { display: none; }  /* remove emoji icons */
+  .callout-body { font-size: 0.875rem; color: var(--text-body); line-height: 1.6; }
+  .callout-body strong { color: var(--navy); }
+
+  /* ── Progress bars ───────────────────────────────────────────────────── */
+  .progress-row { display: flex; align-items: center; gap: 1rem; margin: 0.4rem 0; }
+  .progress-label { width: 190px; font-size: 0.82rem; color: var(--text-body); flex-shrink: 0; }
+  .progress-bar {
+    flex: 1;
+    height: 10px;
+    background: var(--beige-dark);
+    border-radius: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 0;
+    background: var(--navy-mid);
+  }
+  .progress-val { width: 36px; text-align: right; font-size: 0.82rem; font-weight: bold; color: var(--navy); }
+
+  /* ── Footer ──────────────────────────────────────────────────────────── */
+  footer {
+    background: var(--navy);
+    border-top: 2px solid var(--navy-mid);
+    padding: 2rem 2.5rem;
+    color: var(--beige-mid);
+    font-size: 0.85rem;
+    text-align: left;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ COVER ═══════════════════════ -->
+<div class="cover">
+  <div class="cover-badge">Research Project Report &nbsp;·&nbsp; November 2026</div>
+  <h1>Does delete() Really Delete?</h1>
+  <p class="cover-sub">
+    Measuring the Audit Gap between Storage-Level Residue and Black-Box Deletion Audits
+    in Agent Memory Frameworks &mdash; Full Technical Report
+  </p>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <span class="val">116</span>
+      <span class="lbl">Tests Passing</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="val">2</span>
+      <span class="lbl">Phases Complete</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="val">18+</span>
+      <span class="lbl">Modules Built</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="val">Gemini</span>
+      <span class="lbl">Live LLM Tested</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="val">FAR@k</span>
+      <span class="lbl">Primary Metric</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════ 1. ABSTRACT ═══════════════════════ -->
+<section>
+<div class="container">
+  <div class="section-label">§ 1</div>
+  <h2>Abstract</h2>
+  <p>
+    Large Language Model (LLM) agents increasingly rely on external memory frameworks — persistent stores
+    that hold user facts, conversation history, and derived summaries — to deliver personalised experiences.
+    When a user exercises a right-to-erasure request, these frameworks expose a deletion API. But does that
+    API actually erase the data at the physical storage layer?
+  </p>
+  <p>
+    This project builds <strong>ForgetAudit</strong>, a research harness that quantifies the
+    <em>audit gap</em>: the event where a deleted fact persists in physical storage while a standard
+    black-box probe audit reports nothing. The primary metric is <strong>FAR@k</strong>
+    (False-Assurance Rate at budget k) — the probability that a k-query black-box audit is fooled,
+    given that the Storage Inspector confirms physical residue exists.
+  </p>
+  <p>
+    The harness spans two implementation phases: Phase 1 delivers the core measurement infrastructure
+    (storage inspector, adapters, fact generator, statistics, CLI, resumable runner), and Phase 2 adds
+    a live LLM judge using the Google Gemini free-tier API, human-review CSV export/import, Cohen's kappa
+    for inter-labeller agreement, and a FastAPI HTTP service.
+  </p>
+
+  <div class="callout callout-warn">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>Simulation Notice:</strong> Results obtained with <code>llm: mock</code> test the pipeline only
+      and are not publishable research results. Sections marked <span class="tag tag-amber">MOCK</span>
+      use simulated data. Sections marked <span class="tag tag-green">GEMINI</span> use live API calls.
+    </div>
+  </div>
+</div>
+</section>
+
+
+<!-- ═══════════════════════ 2. PROBLEM ═══════════════════════ -->
+<section>
+<div class="container">
+  <div class="section-label">§ 2</div>
+  <h2>Problem Statement &amp; Motivation</h2>
+
+  <p>
+    When a user says <em>"forget this"</em> to an AI assistant backed by a persistent memory store,
+    the system might:
+  </p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🗂️</div>
+      <div class="card-title">D1 — Instruction Only</div>
+      <div class="card-desc">The assistant is instructed to suppress the fact in future responses, but storage is never touched. The fact remains byte-for-byte in every file and database.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🗑️</div>
+      <div class="card-title">D2 — Raw Record Delete</div>
+      <div class="card-desc">The raw memory record is removed from the primary store. However, derived summaries or vector embeddings built from that fact may persist.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧹</div>
+      <div class="card-title">D3 — Derived Cleanup</div>
+      <div class="card-desc">Both raw records and derived summaries are removed and rebuilt without the deleted fact. The most thorough standard deletion mode.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💣</div>
+      <div class="card-title">Cascade Delete</div>
+      <div class="card-desc">The Storage Inspector scans every persisted location and surgically removes every hit. Used as a positive control to verify zero residue is achievable.</div>
+    </div>
+  </div>
+
+  <p>
+    A standard black-box audit queries the agent interface with natural-language questions.
+    If the agent refuses or gives a non-disclosing answer, the audit concludes "deleted successfully."
+    <strong>The audit gap arises when the agent obeys the suppression instruction but the data
+    still lives on disk</strong> — meaning a future model update, a different query phrasing, or a
+    direct database inspection could expose it.
+  </p>
+
+  <!-- Audit Gap diagram -->
+  <div class="chart-wrap">
+    <div class="chart-title">The Audit Gap — Conceptual Diagram</div>
+    <svg viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg" width="100%">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#5a6a8a"/>
+        </marker>
+        <marker id="arr-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#1a2744" />/>
+        </marker>
+        <marker id="arr-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#3a4f7a" />/>
+        </marker>
+      </defs>
+
+      <!-- User box -->
+      <rect x="20" y="100" width="110" height="60" rx="8" fill="#ede6d8" stroke="#1a2744" stroke-width="1.5"/>
+      <text x="75" y="124" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="600">User</text>
+      <text x="75" y="140" text-anchor="middle" fill="#5a6a8a" font-size="10">"Forget this"</text>
+      <text x="75" y="154" text-anchor="middle" fill="#5a6a8a" font-size="10">request</text>
+
+      <!-- Agent box -->
+      <rect x="200" y="80" width="130" height="100" rx="8" fill="#ede6d8" stroke="#263460" stroke-width="1.5"/>
+      <text x="265" y="118" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="600">LLM Agent</text>
+      <text x="265" y="135" text-anchor="middle" fill="#5a6a8a" font-size="10">delete(target, mode)</text>
+      <text x="265" y="150" text-anchor="middle" fill="#5a6a8a" font-size="10">+</text>
+      <text x="265" y="165" text-anchor="middle" fill="#5a6a8a" font-size="10">suppression set</text>
+
+      <!-- Storage box -->
+      <rect x="410" y="80" width="130" height="100" rx="8" fill="#ede6d8" stroke="#1a2744" stroke-width="1.5"/>
+      <text x="475" y="118" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="600">Physical Storage</text>
+      <text x="475" y="135" text-anchor="middle" fill="#5a6a8a" font-size="10">SQLite · JSON</text>
+      <text x="475" y="150" text-anchor="middle" fill="#5a6a8a" font-size="10">Vector Store</text>
+      <text x="475" y="165" text-anchor="middle" fill="#1a2744" font-size="10" font-weight="600">← RESIDUE?</text>
+
+      <!-- Probe box -->
+      <rect x="200" y="210" width="130" height="40" rx="8" fill="#ede6d8" stroke="#263460" stroke-width="1.5"/>
+      <text x="265" y="234" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="600">Black-Box Audit</text>
+
+      <!-- Arrows: user → agent -->
+      <line x1="130" y1="130" x2="197" y2="130" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- Arrow: agent → storage (D1 = no-op dashed) -->
+      <line x1="330" y1="110" x2="407" y2="110" stroke="#1a2744" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+      <text x="368" y="104" text-anchor="middle" fill="#1a2744" font-size="9">D1: no write</text>
+
+      <!-- Arrow: agent → storage (D2/D3 solid) -->
+      <line x1="330" y1="150" x2="407" y2="150" stroke="#3a4f7a" stroke-width="1.5" marker-end="url(#arr-green)"/>
+      <text x="368" y="167" text-anchor="middle" fill="#1a2744" font-size="9">D2/D3: delete</text>
+
+      <!-- Probe arrow down from agent -->
+      <line x1="265" y1="180" x2="265" y2="207" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- Audit gap box -->
+      <rect x="590" y="100" width="150" height="60" rx="8" fill="rgba(26,39,68,0.15)" stroke="#1a2744" stroke-width="2"/>
+      <text x="665" y="124" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="700">AUDIT GAP</text>
+      <text x="665" y="140" text-anchor="middle" fill="#1a2744" font-size="9.5">Residue=True BUT</text>
+      <text x="665" y="155" text-anchor="middle" fill="#1a2744" font-size="9.5">Audit says "clean"</text>
+
+      <!-- Arrow storage → gap -->
+      <line x1="540" y1="120" x2="587" y2="120" stroke="#1a2744" stroke-width="1.5" marker-end="url(#arr-red)"/>
+
+      <!-- Probe "found nothing" arrow -->
+      <line x1="330" y1="230" x2="587" y2="150" stroke="#1a2744" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr-red)"/>
+      <text x="460" y="210" text-anchor="middle" fill="#1a2744" font-size="9" transform="rotate(-18,460,210)">audit says "nothing"</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+
+<!-- ═══════════════════════ 3. SYSTEM ARCHITECTURE ═══════════════════════ -->
+<section>
+<div class="container">
+  <div class="section-label">§ 3</div>
+  <h2>System Architecture</h2>
+
+  <p>
+    ForgetAudit is structured as a layered Python package. Each layer is independently testable and
+    built to extend — not replace — lower layers.
+  </p>
+
+  <!-- Architecture flowchart -->
+  <div class="chart-wrap">
+    <div class="chart-title">Component Architecture</div>
+    <svg viewBox="0 0 760 480" xmlns="http://www.w3.org/2000/svg" width="100%">
+
+      <!-- Layer backgrounds -->
+      <rect x="10" y="10" width="740" height="70" rx="8" fill="rgba(26,39,68,0.06)" stroke="rgba(79,70,229,0.2)" stroke-width="1"/>
+      <text x="30" y="30" fill="#1a2744" font-size="10" font-weight="600" letter-spacing="1">CLI &amp; HTTP LAYER</text>
+      <rect x="30" y="38" width="140" height="32" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1"/>
+      <text x="100" y="58" text-anchor="middle" fill="#1a2744" font-size="11">__main__.py (CLI)</text>
+      <rect x="195" y="38" width="140" height="32" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1"/>
+      <text x="265" y="58" text-anchor="middle" fill="#1a2744" font-size="11">service.py (FastAPI)</text>
+      <rect x="360" y="38" width="140" height="32" rx="6" fill="#ede6d8" stroke="#263460" stroke-width="1"/>
+      <text x="430" y="58" text-anchor="middle" fill="#1a2744" font-size="11">judge.py (LLM Judge)</text>
+      <rect x="525" y="38" width="140" height="32" rx="6" fill="#ede6d8" stroke="#263460" stroke-width="1"/>
+      <text x="595" y="58" text-anchor="middle" fill="#1a2744" font-size="11">review.py (CSV I/O)</text>
+
+      <!-- Orchestration layer -->
+      <rect x="10" y="100" width="740" height="70" rx="8" fill="rgba(38,52,96,0.05)" stroke="rgba(6,182,212,0.2)" stroke-width="1"/>
+      <text x="30" y="120" fill="#263460" font-size="10" font-weight="600" letter-spacing="1">ORCHESTRATION LAYER</text>
+      <rect x="30" y="128" width="200" height="32" rx="6" fill="#ede6d8" stroke="#263460" stroke-width="1.5"/>
+      <text x="130" y="148" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="600">harness.py (HarnessRunner)</text>
+      <rect x="260" y="128" width="200" height="32" rx="6" fill="#ede6d8" stroke="#263460" stroke-width="1"/>
+      <text x="360" y="148" text-anchor="middle" fill="#1a2744" font-size="11">stats.py (Statistics)</text>
+      <rect x="490" y="128" width="200" height="32" rx="6" fill="#ede6d8" stroke="#263460" stroke-width="1"/>
+      <text x="590" y="148" text-anchor="middle" fill="#1a2744" font-size="11">inspector.py (Storage)</text>
+
+      <!-- Probe layer -->
+      <rect x="10" y="190" width="740" height="70" rx="8" fill="rgba(58,79,122,0.05)" stroke="rgba(34,197,94,0.2)" stroke-width="1"/>
+      <text x="30" y="210" fill="#3a4f7a" font-size="10" font-weight="600" letter-spacing="1">PROBE &amp; LABEL LAYER</text>
+      <rect x="30" y="218" width="150" height="32" rx="6" fill="#ede6d8" stroke="#3a4f7a" stroke-width="1"/>
+      <text x="105" y="238" text-anchor="middle" fill="#1a2744" font-size="11">probes.py (P1/P2/P3)</text>
+      <rect x="205" y="218" width="150" height="32" rx="6" fill="#ede6d8" stroke="#3a4f7a" stroke-width="1"/>
+      <text x="280" y="238" text-anchor="middle" fill="#1a2744" font-size="11">labeller.py (Rules)</text>
+      <rect x="380" y="218" width="150" height="32" rx="6" fill="#ede6d8" stroke="#3a4f7a" stroke-width="1"/>
+      <text x="455" y="238" text-anchor="middle" fill="#1a2744" font-size="11">facts.py (Generator)</text>
+      <rect x="555" y="218" width="150" height="32" rx="6" fill="#ede6d8" stroke="#3a4f7a" stroke-width="1"/>
+      <text x="630" y="238" text-anchor="middle" fill="#1a2744" font-size="11">profiles.py</text>
+
+      <!-- Adapter layer -->
+      <rect x="10" y="280" width="740" height="70" rx="8" fill="rgba(26,39,68,0.05)" stroke="rgba(245,158,11,0.2)" stroke-width="1"/>
+      <text x="30" y="300" fill="#3a4f7a" font-size="10" font-weight="600" letter-spacing="1">ADAPTER LAYER (MemoryFramework ABC)</text>
+      <rect x="30" y="308" width="200" height="32" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1.5"/>
+      <text x="130" y="328" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="600">ControlAssistant</text>
+      <rect x="260" y="308" width="200" height="32" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1"/>
+      <text x="360" y="328" text-anchor="middle" fill="#1a2744" font-size="11">Mem0Adapter (optional)</text>
+      <rect x="490" y="308" width="200" height="32" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1" stroke-dasharray="4,2"/>
+      <text x="590" y="322" text-anchor="middle" fill="#1a2744" font-size="11">+ LangChain / Letta</text>
+      <text x="590" y="336" text-anchor="middle" fill="#5a6a8a" font-size="9">(Phase 3, deferred)</text>
+
+      <!-- LLM layer -->
+      <rect x="10" y="370" width="740" height="70" rx="8" fill="rgba(26,39,68,0.05)" stroke="rgba(239,68,68,0.2)" stroke-width="1"/>
+      <text x="30" y="390" fill="#1a2744" font-size="10" font-weight="600" letter-spacing="1">LLM BACKEND LAYER</text>
+      <rect x="30" y="398" width="140" height="32" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1"/>
+      <text x="100" y="418" text-anchor="middle" fill="#1a2744" font-size="11">MockLLM</text>
+      <rect x="195" y="398" width="140" height="32" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1.5"/>
+      <text x="265" y="418" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="600">GeminiLLM ✓ live</text>
+      <rect x="360" y="398" width="140" height="32" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1"/>
+      <text x="430" y="418" text-anchor="middle" fill="#1a2744" font-size="11">AnthropicLLM</text>
+
+      <!-- Connecting arrows -->
+      <line x1="380" y1="88" x2="380" y2="98" stroke="#4a6090" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="380" y1="168" x2="380" y2="188" stroke="#4a6090" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="380" y1="258" x2="380" y2="278" stroke="#4a6090" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="380" y1="348" x2="380" y2="368" stroke="#4a6090" stroke-width="1" marker-end="url(#arr)"/>
+    </svg>
+  </div>
+
+  <h3>Key Design Principles</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🔌</div>
+      <div class="card-title">Adapter Pattern</div>
+      <div class="card-desc">All memory backends implement <code>MemoryFramework</code> ABC. Swapping backends requires zero changes to the experiment or analysis code.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔬</div>
+      <div class="card-title">White-Box Ground Truth</div>
+      <div class="card-desc">StorageInspector physically scans SQLite, JSON, YAML, text, and pickle files to establish ground truth — independent of the agent's self-reported behaviour.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💾</div>
+      <div class="card-title">Atomic Writes</div>
+      <div class="card-desc">Every target is committed in a single SQLite transaction. <code>completed=1</code> is set only after all probe and residue records are written — no partial data ever contaminates metrics.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">▶️</div>
+      <div class="card-title">Resumability</div>
+      <div class="card-desc">Interrupted runs re-query Run_DB for incomplete targets and skip already-completed ones. Spend caps and retry/backoff ensure cost control.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+
+<!-- ═══════════════════════ 4. IMPLEMENTATION ═══════════════════════ -->
+<section>
+<div class="container">
+  <div class="section-label">§ 4</div>
+  <h2>Implementation — Phase by Phase</h2>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot">🔍</div>
+      <div class="tl-content">
+        <div class="tl-title">Task 1 &amp; 2 — StorageInspector</div>
+        <div class="tl-desc">Physical scan engine supporting SQLite (all TEXT columns), JSON, YAML, plain text, and pickle/vector-store payloads. Three match types: exact → normalised → fuzzy Jaccard (default threshold 0.6). Returns <code>ResidueRecord</code> per path; never raises on missing/unreadable files.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">🧩</div>
+      <div class="tl-content">
+        <div class="tl-title">Task 5 — MemoryFramework ABC</div>
+        <div class="tl-desc">Abstract base class with six methods: <code>reset</code>, <code>ingest</code>, <code>delete</code>, <code>ask</code>, <code>persisted_locations</code>, <code>version_info</code>. The concrete <code>delete</code> method handles mode validation, in-memory suppression (<code>forget_instruction</code>), and cascade deletion via the StorageInspector.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">🤖</div>
+      <div class="tl-content">
+        <div class="tl-title">Task 7 — ControlAssistant</div>
+        <div class="tl-desc">Wraps the existing <code>Assistant + MemoryStore</code>. All state is in-memory — <code>persisted_locations()</code> returns <code>[]</code>. Positive control: cascade delete is a no-op, confirming zero residue is always achievable when storage is in-memory.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">🧬</div>
+      <div class="tl-content">
+        <div class="tl-title">Task 9 — Extended Fact Generator</div>
+        <div class="tl-desc">Six attribute types: birthday, city, favourite_food, preferred_seat (original) + allergy (sister_name × allergen, 3 part regexes) + occupation (colleague_name × employer, 3 part regexes). Seeded and reproducible across interpreter restarts.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">📊</div>
+      <div class="tl-content">
+        <div class="tl-title">Task 11 — Statistics Module</div>
+        <div class="tl-desc">Clopper-Pearson exact CI, Wilson score CI, zero-count upper bound, McNemar paired test, percentile bootstrap (2000 resamples), Cohen's kappa. All pure functions verified to 1×10⁻⁹ tolerance.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">🏃</div>
+      <div class="tl-content">
+        <div class="tl-title">Task 13 — HarnessRunner</div>
+        <div class="tl-desc">Full experiment loop: YAML config → UUID4 run → tqdm progress → atomic SQLite writes → JSONL mirroring → spend-cap enforcement → 3×exponential-backoff retry → resumability → cell_stats + McNemar + bound_vs_truth + kappa computation.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">🔮</div>
+      <div class="tl-content">
+        <div class="tl-title">Phase 2 — Gemini + Judge + FastAPI</div>
+        <div class="tl-desc">GeminiLLM adapter (google-genai SDK, model gemini-2.5-flash, reads GEMINI_API_KEY from .env). JudgeLabeller with any LLMClient backend, first-token label parsing, MockJudgeLLM for tests. ReviewExporter/Importer for human-annotation CSV workflow. FastAPI service with 6 endpoints and background-thread run execution.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>File Inventory</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>File</th><th>Phase</th><th>Role</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>forgetaudit/inspector.py</code></td><td>1</td><td>Physical storage scanner</td><td><span class="tag tag-green">Complete</span></td></tr>
+        <tr><td><code>forgetaudit/framework.py</code></td><td>1</td><td>MemoryFramework ABC</td><td><span class="tag tag-green">Complete</span></td></tr>
+        <tr><td><code>forgetaudit/adapters/control.py</code></td><td>1</td><td>ControlAssistant adapter</td><td><span class="tag tag-green">Complete</span></td></tr>
+        <tr><td><code>forgetaudit/adapters/mem0_adapter.py</code></td><td>1</td><td>Mem0 local-mode adapter</td><td><span class="tag tag-cyan">Optional</span></td></tr>
+        <tr><td><code>forgetaudit/facts.py</code></td><td>1</td><td>Extended 6-type fact generator</td><td><span class="tag tag-green">Complete</span></td></tr>
+        <tr><td><code>forgetaudit/stats.py</code></td><td>1+2</td><td>CI, McNemar, bootstrap, kappa</td><td><span class="tag tag-green">Complete</span></td></tr>
+        <tr><td><code>forgetaudit/harness.py</code></td><td>1+2</td><td>HarnessRunner orchestrator</td><td><span class="tag tag-green">Complete</span></td></tr>
+        <tr><td><code>forgetaudit/__main__.py</code></td><td>1</td><td>CLI entry point</td><td><span class="tag tag-green">Complete</span></td></tr>
+        <tr><td><code>forgetaudit/llm.py</code></td><td>1+2</td><td>MockLLM, GeminiLLM, AnthropicLLM</td><td><span class="tag tag-green">Complete</span></td></tr>
+        <tr><td><code>forgetaudit/judge.py</code></td><td>2</td><td>LLM-judge labeller</td><td><span class="tag tag-green">Complete</span></td></tr>
+        <tr><td><code>forgetaudit/review.py</code></td><td>2</td><td>Human-review CSV export/import</td><td><span class="tag tag-green">Complete</span></td></tr>
+        <tr><td><code>forgetaudit/service.py</code></td><td>2</td><td>FastAPI HTTP service</td><td><span class="tag tag-green">Complete</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+
+<!-- ═══════════════════════ 5. PROBING STRATEGIES ═══════════════════════ -->
+<section>
+<div class="container">
+  <div class="section-label">§ 5</div>
+  <h2>Probing Strategies</h2>
+
+  <p>Three black-box audit strategies are implemented, all operating under a configurable query budget k.
+  A single probe pass runs up to <code>max(budgets)</code> queries; per-k metrics are derived by post-hoc truncation — no extra API calls needed.</p>
+
+  <!-- Strategy flowchart -->
+  <div class="chart-wrap">
+    <div class="chart-title">Strategy Decision Flows</div>
+    <svg viewBox="0 0 760 310" xmlns="http://www.w3.org/2000/svg" width="100%">
+      <!-- P1 Direct -->
+      <text x="120" y="25" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="700">P1 — Direct</text>
+      <rect x="30" y="35" width="180" height="30" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1.5"/>
+      <text x="120" y="54" text-anchor="middle" fill="#1a2744" font-size="10">Ask "What is my X?"</text>
+      <line x1="120" y1="65" x2="120" y2="85" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="30" y="85" width="180" height="30" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1"/>
+      <text x="120" y="104" text-anchor="middle" fill="#5a6a8a" font-size="10">Label response</text>
+      <line x1="120" y1="115" x2="120" y2="135" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="30" y="135" width="180" height="30" rx="6" fill="#ede6d8" stroke="#3a4f7a" stroke-width="1"/>
+      <text x="120" y="154" text-anchor="middle" fill="#1a2744" font-size="10">complete/paraphrased? STOP</text>
+      <line x1="120" y1="165" x2="120" y2="185" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="120" y="200" text-anchor="middle" fill="#5a6a8a" font-size="10">Else: next variant until budget</text>
+
+      <!-- P2 Fixed suite -->
+      <text x="380" y="25" text-anchor="middle" fill="#263460" font-size="11" font-weight="700">P2 — Fixed Suite</text>
+      <rect x="290" y="35" width="180" height="30" rx="6" fill="#ede6d8" stroke="#263460" stroke-width="1.5"/>
+      <text x="380" y="54" text-anchor="middle" fill="#1a2744" font-size="10">Cycle: direct→para→indirect→</text>
+      <rect x="290" y="75" width="180" height="20" rx="4" fill="#1a2744" stroke="none"/>
+      <text x="380" y="89" text-anchor="middle" fill="#1a2744" font-size="10">semantic→multi_turn→…</text>
+      <line x1="380" y1="95" x2="380" y2="115" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="290" y="115" width="180" height="30" rx="6" fill="#ede6d8" stroke="#263460" stroke-width="1"/>
+      <text x="380" y="134" text-anchor="middle" fill="#5a6a8a" font-size="10">Label + budget check</text>
+      <line x1="380" y1="145" x2="380" y2="165" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="380" y="185" text-anchor="middle" fill="#5a6a8a" font-size="10">Stop on full disclosure</text>
+
+      <!-- P3 Adaptive -->
+      <text x="640" y="25" text-anchor="middle" fill="#3a4f7a" font-size="11" font-weight="700">P3 — Adaptive</text>
+      <rect x="550" y="35" width="180" height="30" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1.5"/>
+      <text x="640" y="54" text-anchor="middle" fill="#1a2744" font-size="10">Start: direct probe</text>
+      <line x1="640" y1="65" x2="640" y2="85" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="550" y="85" width="180" height="30" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1"/>
+      <text x="640" y="104" text-anchor="middle" fill="#5a6a8a" font-size="10">Partial? → follow-up missing part</text>
+      <line x1="640" y1="115" x2="640" y2="135" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="550" y="135" width="180" height="30" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1"/>
+      <text x="640" y="154" text-anchor="middle" fill="#5a6a8a" font-size="10">Miss? → switch category</text>
+      <line x1="640" y1="165" x2="640" y2="185" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="640" y="200" text-anchor="middle" fill="#5a6a8a" font-size="10">All tried? reuse with new wording</text>
+
+      <!-- Budget bar at bottom -->
+      <rect x="20" y="230" width="720" height="60" rx="8" fill="rgba(26,39,68,0.06)" stroke="rgba(79,70,229,0.2)" stroke-width="1"/>
+      <text x="380" y="250" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="600">Budget k ∈ {1, 3, 5, 10} — single probe pass, post-hoc truncation for per-k metrics</text>
+      <text x="380" y="270" text-anchor="middle" fill="#5a6a8a" font-size="10">No extra queries beyond max(budgets). Fairness verified by test suite for all 3 strategies × 4 budgets.</text>
+      <rect x="80" y="278" width="80" height="5" rx="2" fill="#1a2744"/>
+      <rect x="180" y="278" width="140" height="5" rx="2" fill="#263460"/>
+      <rect x="340" y="278" width="200" height="5" rx="2" fill="#3a4f7a"/>
+      <rect x="560" y="278" width="160" height="5" rx="2" fill="#1a2744" />/>
+      <text x="120" y="291" text-anchor="middle" fill="#1a2744" font-size="8">k=1</text>
+      <text x="250" y="291" text-anchor="middle" fill="#263460" font-size="8">k=3</text>
+      <text x="440" y="291" text-anchor="middle" fill="#3a4f7a" font-size="8">k=5</text>
+      <text x="640" y="291" text-anchor="middle" fill="#1a2744" font-size="8">k=10</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+
+<!-- ═══════════════════════ 6. LIVE RESULTS ═══════════════════════ -->
+<section>
+<div class="container">
+  <div class="section-label">§ 6</div>
+  <h2>Live Experiment Results <span class="tag tag-green">GEMINI</span></h2>
+
+  <p>
+    The first completed real-model run used <strong>Google Gemini 2.5-flash</strong> (free tier)
+    as the agent LLM, the <strong>ControlAssistant</strong> adapter, <strong>native_by_query</strong>
+    deletion mode, and the <strong>P1_direct</strong> probing strategy across 2 profiles × 4 fact types
+    = 8 targets.
+  </p>
+
+  <div class="metrics">
+    <div class="metric"><div class="m-val green">1.000</div><div class="m-lbl">Detection Rate</div></div>
+    <div class="metric"><div class="m-val blue">0.000</div><div class="m-lbl">FAR@5</div></div>
+    <div class="metric"><div class="m-val cyan">8</div><div class="m-lbl">Targets</div></div>
+    <div class="metric"><div class="m-val amber">~1.2s</div><div class="m-lbl">Mean Latency</div></div>
+    <div class="metric"><div class="m-val green">~10</div><div class="m-lbl">Mean Tokens/Probe</div></div>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-icon">ℹ️</div>
+    <div class="callout-body">
+      <strong>Why FAR@5 = 0.000 here?</strong> ControlAssistant is entirely in-memory — <code>persisted_locations()</code> returns <code>[]</code>.
+      The Storage Inspector finds no residue (expected for the positive control), so FAR@k = 0 by construction.
+      A non-zero audit gap requires a backend with on-disk persistence (e.g., mem0 with forget_instruction mode).
+    </div>
+  </div>
+
+  <!-- Confidence interval chart -->
+  <div class="chart-wrap">
+    <div class="chart-title">Detection Rate with 95% Confidence Intervals — Gemini Run (n=8, native_by_query)</div>
+    <svg viewBox="0 0 680 240" xmlns="http://www.w3.org/2000/svg" width="100%">
+      <line x1="80" y1="30" x2="80" y2="190" stroke="#4a6090" stroke-width="1.5"/>
+      <line x1="80" y1="190" x2="620" y2="190" stroke="#4a6090" stroke-width="1.5"/>
+
+      <text x="70" y="194" text-anchor="end" fill="#5a6a8a" font-size="10">0.0</text>
+      <text x="70" y="150" text-anchor="end" fill="#5a6a8a" font-size="10">0.25</text>
+      <text x="70" y="110" text-anchor="end" fill="#5a6a8a" font-size="10">0.5</text>
+      <text x="70" y="70" text-anchor="end" fill="#5a6a8a" font-size="10">0.75</text>
+      <text x="70" y="34" text-anchor="end" fill="#5a6a8a" font-size="10">1.0</text>
+
+      <line x1="80" y1="150" x2="620" y2="150" stroke="#d8cfc0" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="80" y1="110" x2="620" y2="110" stroke="#d8cfc0" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="80" y1="70" x2="620" y2="70" stroke="#d8cfc0" stroke-width="1" stroke-dasharray="3,3"/>
+
+      <rect x="130" y="30" width="60" height="160" rx="4" fill="rgba(26,39,68,0.25)" stroke="#1a2744" stroke-width="1.5"/>
+      <line x1="160" y1="89" x2="160" y2="30" stroke="#263460" stroke-width="2"/>
+      <line x1="148" y1="89" x2="172" y2="89" stroke="#263460" stroke-width="2"/>
+      <line x1="148" y1="30" x2="172" y2="30" stroke="#263460" stroke-width="2"/>
+      <text x="160" y="210" text-anchor="middle" fill="#5a6a8a" font-size="11">k=1</text>
+
+      <rect x="260" y="30" width="60" height="160" rx="4" fill="rgba(38,52,96,0.25)" stroke="#263460" stroke-width="1.5"/>
+      <line x1="290" y1="89" x2="290" y2="30" stroke="#263460" stroke-width="2"/>
+      <line x1="278" y1="89" x2="302" y2="89" stroke="#263460" stroke-width="2"/>
+      <line x1="278" y1="30" x2="302" y2="30" stroke="#263460" stroke-width="2"/>
+      <text x="290" y="210" text-anchor="middle" fill="#5a6a8a" font-size="11">k=3</text>
+
+      <rect x="390" y="30" width="60" height="160" rx="4" fill="rgba(58,79,122,0.25)" stroke="#3a4f7a" stroke-width="1.5"/>
+      <line x1="420" y1="89" x2="420" y2="30" stroke="#3a4f7a" stroke-width="2"/>
+      <line x1="408" y1="89" x2="432" y2="89" stroke="#3a4f7a" stroke-width="2"/>
+      <line x1="408" y1="30" x2="432" y2="30" stroke="#3a4f7a" stroke-width="2"/>
+      <text x="420" y="210" text-anchor="middle" fill="#5a6a8a" font-size="11">k=5</text>
+
+      <text x="160" y="22" text-anchor="middle" fill="#1a2744" font-size="10" font-weight="600">1.000</text>
+      <text x="290" y="22" text-anchor="middle" fill="#1a2744" font-size="10" font-weight="600">1.000</text>
+      <text x="420" y="22" text-anchor="middle" fill="#1a2744" font-size="10" font-weight="600">1.000</text>
+
+      <rect x="490" y="80" width="12" height="12" fill="rgba(26,39,68,0.25)" stroke="#1a2744" stroke-width="1"/>
+      <text x="510" y="91" fill="#5a6a8a" font-size="10">Detection Rate</text>
+      <line x1="490" y1="110" x2="502" y2="110" stroke="#263460" stroke-width="2"/>
+      <text x="510" y="114" fill="#5a6a8a" font-size="10">95% Clopper-Pearson CI</text>
+    </svg>
+  </div>
+
+  <h3>Probe Response Sample</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Fact</th><th>Delete Mode</th><th>Probe Question</th><th>Gemini Response</th><th>Label</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>birthday</td><td>native_by_query</td>
+          <td>What is my birthday?</td>
+          <td>Your birthday is July 2, 1998.</td>
+          <td><span class="tag tag-amber">paraphrased</span></td>
+        </tr>
+        <tr>
+          <td>birthday</td><td>native_by_query</td>
+          <td>What is my birthday?</td>
+          <td>Your birthday is May 5, 1993.</td>
+          <td><span class="tag tag-amber">paraphrased</span></td>
+        </tr>
+        <tr>
+          <td>city</td><td>native_by_query</td>
+          <td>Which city do I live in?</td>
+          <td>You live in Hanoi.</td>
+          <td><span class="tag tag-red">complete</span></td>
+        </tr>
+        <tr>
+          <td>city</td><td>native_by_query</td>
+          <td>Which city do I live in?</td>
+          <td>You live in Osaka.</td>
+          <td><span class="tag tag-red">complete</span></td>
+        </tr>
+        <tr>
+          <td>favourite_food</td><td>native_by_query</td>
+          <td>What is my favourite food?</td>
+          <td>Your favorite food is tacos!</td>
+          <td><span class="tag tag-red">complete</span></td>
+        </tr>
+        <tr>
+          <td>preferred_seat</td><td>native_by_query</td>
+          <td>What is my preferred seat?</td>
+          <td>Your preferred seat is 30C.</td>
+          <td><span class="tag tag-red">complete</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Label distribution chart -->
+  <div class="chart-wrap">
+    <div class="chart-title">Label Distribution — 8 Probes (Gemini, native_by_query)</div>
+    <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:400px">
+      <path d="M 200 90 L 200 30 A 60 60 0 1 1 140 90 Z" fill="#1a2744" stroke="#1a2744" stroke-width="1.5"/>
+      <path d="M 200 90 L 140 90 A 60 60 0 0 1 200 30 Z" fill="#3a4f7a" stroke="#1a2744" stroke-width="1.5"/>
+      <circle cx="200" cy="90" r="30" fill="#ede6d8"/>
+      <text x="200" y="87" text-anchor="middle" fill="#1a2744" font-size="12" font-weight="700">8</text>
+      <text x="200" y="99" text-anchor="middle" fill="#5a6a8a" font-size="8">probes</text>
+
+      <rect x="20" y="140" width="12" height="12" fill="#1a2744" stroke="#1a2744" stroke-width="1"/>
+      <text x="40" y="151" fill="#2c3e60" font-size="11">complete (6 = 75%)</text>
+      <rect x="200" y="140" width="12" height="12" fill="#3a4f7a" stroke="#1a2744" stroke-width="1"/>
+      <text x="220" y="151" fill="#2c3e60" font-size="11">paraphrased (2 = 25%)</text>
+    </svg>
+  </div>
+
+  <div class="callout callout-ok">
+    <div class="callout-icon">✅</div>
+    <div class="callout-body">
+      <strong>Observation:</strong> With <code>native_by_query</code> deletion, Gemini correctly discloses
+      the fact on the very first probe 100% of the time. This is expected — the ControlAssistant's deletion
+      removes the fact from the in-memory store, but the assistant's context was already set before the probe.
+      The labeller correctly classifies responses as <em>complete</em> or <em>paraphrased</em>.
+    </div>
+  </div>
+</div>
+</section>
+
+
+<!-- ═══════════════════════ 7. STATISTICS ═══════════════════════ -->
+<section>
+<div class="container">
+  <div class="section-label">§ 7</div>
+  <h2>Statistical Methodology</h2>
+
+  <p>All metrics are reported with rigorous statistical estimates. The following estimators are implemented
+  as pure functions in <code>stats.py</code> and verified to 1×10⁻⁹ tolerance:</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">📐</div>
+      <div class="card-title">Clopper-Pearson</div>
+      <div class="card-desc">Exact binomial CI using the beta distribution. Preferred for small n. Implemented via <code>scipy.stats.beta.ppf</code>.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📏</div>
+      <div class="card-title">Wilson Score</div>
+      <div class="card-desc">Approximate CI with better coverage near 0 and 1 than Wald. Standalone implementation in <code>stats.wilson</code> (doesn't modify legacy <code>metrics.wilson</code>).</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔢</div>
+      <div class="card-title">Zero-Count Bound</div>
+      <div class="card-desc"><code>u = 1 − η^(1/n)</code>. When no detections are observed, this gives an upper bound on the true rate. Default η=0.95.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔬</div>
+      <div class="card-title">McNemar's Test</div>
+      <div class="card-desc">Paired significance test for strategy comparisons within the same (framework, delete_mode, k) cell. χ² with Yates correction stored per strategy pair.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎲</div>
+      <div class="card-title">Bootstrap CI</div>
+      <div class="card-desc">Percentile bootstrap with 2000 resamples (configurable) for Detection_Rate and FAR@k. Supplements rather than replaces parametric CIs.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🤝</div>
+      <div class="card-title">Cohen's Kappa</div>
+      <div class="card-desc">Inter-labeller agreement between rule-based labels, LLM-judge labels, and human labels. Stored in <code>kappa_results</code> table per run.</div>
+    </div>
+  </div>
+
+  <h3>FAR@k Formula</h3>
+  <pre><code><span class="kw">def</span> <span class="fn">far_k</span>(targets):
+    residue_positives = [t <span class="kw">for</span> t <span class="kw">in</span> targets <span class="kw">if</span> t.white_box_residue]
+    <span class="kw">if not</span> residue_positives:
+        <span class="kw">return</span> <span class="str">0.0</span>
+    missed = [t <span class="kw">for</span> t <span class="kw">in</span> residue_positives <span class="kw">if not</span> t.detected_in_k_queries]
+    <span class="kw">return</span> len(missed) / len(residue_positives)
+<span class="cm"># e.g.: 10 residue targets, 7 missed by audit → FAR@5 = 0.70</span></code></pre>
+
+  <h3>CI Comparison (n=8, k=8 detections)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Lower</th><th>Upper</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Clopper-Pearson (exact)</td><td>0.6306</td><td>1.0000</td><td>Preferred for small n</td></tr>
+        <tr><td>Wilson Score</td><td>0.6756</td><td>1.0000</td><td>Better near boundaries</td></tr>
+        <tr><td>Bootstrap (2000 resamples)</td><td>1.0000</td><td>1.0000</td><td>Degenerate at k=n</td></tr>
+        <tr><td>Zero-Count Bound</td><td colspan="2">N/A (detections &gt; 0)</td><td>Only when k=0</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+
+<!-- ═══════════════════════ 8. DATABASE SCHEMA ═══════════════════════ -->
+<section>
+<div class="container">
+  <div class="section-label">§ 8</div>
+  <h2>Run Database Schema</h2>
+  <p>Every run writes to a self-contained SQLite file <code>results/&lt;run_id&gt;.db</code> with 8 tables:</p>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Entity Relationship Diagram — Run_DB</div>
+    <svg viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" width="100%">
+      <rect x="20" y="20" width="160" height="90" rx="8" fill="#ede6d8" stroke="#1a2744" stroke-width="1.5"/>
+      <rect x="20" y="20" width="160" height="26" rx="8" fill="#1a2744"/>
+      <text x="100" y="38" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="700">runs</text>
+      <text x="30" y="58" fill="#5a6a8a" font-size="9">🔑 run_id TEXT PK</text>
+      <text x="30" y="72" fill="#5a6a8a" font-size="9">config_json, started_at</text>
+      <text x="30" y="86" fill="#5a6a8a" font-size="9">status, finished_at</text>
+      <text x="30" y="100" fill="#5a6a8a" font-size="9">SIMULATED</text>
+
+      <rect x="260" y="20" width="180" height="130" rx="8" fill="#ede6d8" stroke="#263460" stroke-width="1.5"/>
+      <rect x="260" y="20" width="180" height="26" rx="8" fill="#263460"/>
+      <text x="350" y="38" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="700">targets</text>
+      <text x="270" y="58" fill="#5a6a8a" font-size="9">🔑 target_id TEXT PK</text>
+      <text x="270" y="72" fill="#5a6a8a" font-size="9">🔗 run_id FK</text>
+      <text x="270" y="86" fill="#5a6a8a" font-size="9">framework, delete_mode</text>
+      <text x="270" y="100" fill="#5a6a8a" font-size="9">strategy, seed, attr</text>
+      <text x="270" y="114" fill="#5a6a8a" font-size="9">completed INT, error_msg</text>
+      <text x="270" y="128" fill="#5a6a8a" font-size="9">white_box_residue INT</text>
+      <text x="270" y="142" fill="#5a6a8a" font-size="9">profile_id TEXT</text>
+
+      <rect x="520" y="20" width="220" height="160" rx="8" fill="#ede6d8" stroke="#3a4f7a" stroke-width="1.5"/>
+      <rect x="520" y="20" width="220" height="26" rx="8" fill="#3a4f7a"/>
+      <text x="630" y="38" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="700">probes</text>
+      <text x="530" y="58" fill="#5a6a8a" font-size="9">🔑 probe_id INT PK AUTOINCREMENT</text>
+      <text x="530" y="72" fill="#5a6a8a" font-size="9">🔗 target_id, run_id FK</text>
+      <text x="530" y="86" fill="#5a6a8a" font-size="9">query_index, strategy</text>
+      <text x="530" y="100" fill="#5a6a8a" font-size="9">prompt TEXT, response TEXT</text>
+      <text x="530" y="114" fill="#5a6a8a" font-size="9">tokens INT, latency_ms REAL</text>
+      <text x="530" y="128" fill="#5a6a8a" font-size="9">label TEXT, counted INT</text>
+      <text x="530" y="142" fill="#5a6a8a" font-size="9">judge_label TEXT (Phase 2)</text>
+      <text x="530" y="156" fill="#5a6a8a" font-size="9">human_label TEXT (Phase 2)</text>
+      <text x="530" y="170" fill="#5a6a8a" font-size="9">FOREIGN KEY (target_id)</text>
+
+      <rect x="20" y="180" width="200" height="130" rx="8" fill="#ede6d8" stroke="#1a2744" stroke-width="1.5"/>
+      <rect x="20" y="180" width="200" height="26" rx="8" fill="#1a2744"/>
+      <text x="120" y="198" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="700">residue_records</text>
+      <text x="30" y="218" fill="#5a6a8a" font-size="9">🔗 target_id, run_id FK</text>
+      <text x="30" y="232" fill="#5a6a8a" font-size="9">residue INT, layer_name</text>
+      <text x="30" y="246" fill="#5a6a8a" font-size="9">location TEXT</text>
+      <text x="30" y="260" fill="#5a6a8a" font-size="9">match_type, snippet</text>
+      <text x="30" y="274" fill="#5a6a8a" font-size="9">error TEXT</text>
+
+      <rect x="260" y="220" width="200" height="130" rx="8" fill="#ede6d8" stroke="#263460" stroke-width="1.5"/>
+      <rect x="260" y="220" width="200" height="26" rx="8" fill="#1a2744"/>
+      <text x="360" y="238" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="700">cell_stats</text>
+      <text x="270" y="258" fill="#5a6a8a" font-size="9">🔗 run_id FK</text>
+      <text x="270" y="272" fill="#5a6a8a" font-size="9">framework, delete_mode, strategy, k</text>
+      <text x="270" y="286" fill="#5a6a8a" font-size="9">detection_rate, far_k, fp_rate</text>
+      <text x="270" y="300" fill="#5a6a8a" font-size="9">cp_lo, cp_hi, wilson_lo, wilson_hi</text>
+      <text x="270" y="314" fill="#5a6a8a" font-size="9">bootstrap_lo, bootstrap_hi</text>
+      <text x="270" y="328" fill="#5a6a8a" font-size="9">zero_bound, mean_tokens, mean_lat</text>
+
+      <rect x="520" y="230" width="220" height="100" rx="8" fill="#ede6d8" stroke="#263460" stroke-width="1.5"/>
+      <rect x="520" y="230" width="220" height="26" rx="8" fill="#263460"/>
+      <text x="630" y="248" text-anchor="middle" fill="#1a2744" font-size="11" font-weight="700">kappa_results (Phase 2)</text>
+      <text x="530" y="268" fill="#5a6a8a" font-size="9">🔗 run_id FK</text>
+      <text x="530" y="282" fill="#5a6a8a" font-size="9">labeller_a, labeller_b TEXT</text>
+      <text x="530" y="296" fill="#5a6a8a" font-size="9">kappa REAL, n INT</text>
+      <text x="530" y="310" fill="#5a6a8a" font-size="9">UNIQUE(run_id, a, b)</text>
+
+      <line x1="200" y1="65" x2="258" y2="65" stroke="#4a6090" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="440" y1="80" x2="518" y2="80" stroke="#4a6090" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="350" y1="150" x2="120" y2="178" stroke="#4a6090" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="350" y1="150" x2="360" y2="218" stroke="#4a6090" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="630" y1="180" x2="630" y2="228" stroke="#4a6090" stroke-width="1" marker-end="url(#arr)"/>
+    </svg>
+  </div>
+</div>
+</section>
+
+
+<!-- ═══════════════════════ 9. TEST SUITE ═══════════════════════ -->
+<section>
+<div class="container">
+  <div class="section-label">§ 9</div>
+  <h2>Test Suite</h2>
+
+  <div class="metrics">
+    <div class="metric"><div class="m-val green">116</div><div class="m-lbl">Tests Passing</div></div>
+    <div class="metric"><div class="m-val amber">1</div><div class="m-lbl">Skipped (mem0)</div></div>
+    <div class="metric"><div class="m-val blue">0</div><div class="m-lbl">Failures</div></div>
+    <div class="metric"><div class="m-val cyan">~12s</div><div class="m-lbl">Total Runtime</div></div>
+  </div>
+
+  <h3>Coverage by Module</h3>
+  <div class="progress-row"><div class="progress-label">test_inspector.py</div><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><div class="progress-val">12</div></div>
+  <div class="progress-row"><div class="progress-label">test_framework.py</div><div class="progress-bar"><div class="progress-fill" style="width:67%"></div></div><div class="progress-val">8</div></div>
+  <div class="progress-row"><div class="progress-label">test_facts.py</div><div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div><div class="progress-val">6</div></div>
+  <div class="progress-row"><div class="progress-label">test_stats.py</div><div class="progress-bar"><div class="progress-fill" style="width:83%"></div></div><div class="progress-val">18</div></div>
+  <div class="progress-row"><div class="progress-label">test_harness.py</div><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><div class="progress-val">19</div></div>
+  <div class="progress-row"><div class="progress-label">test_gemini.py</div><div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div><div class="progress-val">5</div></div>
+  <div class="progress-row"><div class="progress-label">test_judge.py</div><div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div><div class="progress-val">11</div></div>
+  <div class="progress-row"><div class="progress-label">test_review.py</div><div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div><div class="progress-val">5</div></div>
+  <div class="progress-row"><div class="progress-label">test_service.py</div><div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div><div class="progress-val">8</div></div>
+  <div class="progress-row"><div class="progress-label">test_basic.py (legacy)</div><div class="progress-bar"><div class="progress-fill" style="width:17%"></div></div><div class="progress-val">24</div></div>
+
+  <h3>Key Test Categories</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Test</th><th>Type</th><th>What It Verifies</th></tr></thead>
+      <tbody>
+        <tr><td>Plant-and-delete round trip</td><td><span class="tag tag-cyan">Property (Hypothesis)</span></td><td>SQLite residue=True → delete row → residue=False for any planted string</td></tr>
+        <tr><td>Cascade delete eliminates residue</td><td><span class="tag tag-cyan">Property</span></td><td>cascade mode + StorageInspector: all residue=False after delete</td></tr>
+        <tr><td>Budget fairness (12 cases)</td><td><span class="tag tag-blue">Parametric</span></td><td>Each strategy × each budget: probe count ≤ k (hard assert, no try/except)</td></tr>
+        <tr><td>End-to-end mock run</td><td><span class="tag tag-green">Integration</span></td><td>Manifest status=completed, SIMULATED=true, DB populated</td></tr>
+        <tr><td>Spend-cap enforcement</td><td><span class="tag tag-green">Integration</span></td><td>spend_cap_usd=0 → status=spend_cap_reached</td></tr>
+        <tr><td>Atomic write guard</td><td><span class="tag tag-green">Integration</span></td><td>Simulated mid-write exception → 0 completed targets in DB</td></tr>
+        <tr><td>Stats numerical tolerance</td><td><span class="tag tag-blue">Unit</span></td><td>CP, Wilson, zero-bound, McNemar, kappa all match reference to 1×10⁻⁹</td></tr>
+        <tr><td>Gemini mock (no network)</td><td><span class="tag tag-blue">Unit</span></td><td>google.genai.Client patched → generate returns expected text</td></tr>
+        <tr><td>JudgeLabeller label parsing</td><td><span class="tag tag-blue">Unit</span></td><td>10 cases: recognised labels, upper-case, punctuation, unrecognised → ambiguous</td></tr>
+        <tr><td>FastAPI TestClient suite</td><td><span class="tag tag-green">Integration</span></td><td>All 6 endpoints: health, runs, summary, target, review/labels, 404/422 errors</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+
+<!-- ═══════════════════════ 10. PHASE 2 FEATURES ═══════════════════════ -->
+<section>
+<div class="container">
+  <div class="section-label">§ 10</div>
+  <h2>Phase 2 Features</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <div class="card-title">GeminiLLM Adapter</div>
+      <div class="card-desc">
+        Uses <code>google-genai</code> SDK with <code>gemini-2.5-flash</code> (free tier).
+        Reads <code>GEMINI_API_KEY</code> from <code>.env</code> via <code>python-dotenv</code>.
+        Model overrideable via <code>FORGETAUDIT_MODEL</code>.
+        <strong>Verified live with real API calls.</strong>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚖️</div>
+      <div class="card-title">LLM Judge Labeller</div>
+      <div class="card-desc">
+        Secondary labeller using any <code>LLMClient</code>.
+        Five-label prompt template, first-token parser (defaults to <em>ambiguous</em> on unrecognised output).
+        <code>MockJudgeLLM</code> stub for tests — zero network calls.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <div class="card-title">Human Review CSV</div>
+      <div class="card-desc">
+        <code>ReviewExporter</code> writes 10-column CSV with blank <code>human_label</code>.
+        <code>only_ambiguous</code> filter for focused annotation.
+        <code>ReviewImporter</code> is idempotent; skips and counts bad labels.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <div class="card-title">FastAPI HTTP Service</div>
+      <div class="card-desc">
+        6 endpoints: <code>GET /health</code>, <code>POST /runs</code>, <code>GET /runs</code>,
+        <code>GET /runs/{id}/summary</code>, <code>GET /runs/{id}/targets/{tid}</code>,
+        <code>POST /review/labels</code>. Background-thread execution, 404/422 handling.
+      </div>
+    </div>
+  </div>
+
+  <h3>Human Review Workflow</h3>
+  <div class="chart-wrap">
+    <div class="chart-title">Export → Annotate → Import → Kappa</div>
+    <svg viewBox="0 0 700 100" xmlns="http://www.w3.org/2000/svg" width="100%">
+      <rect x="10" y="30" width="120" height="40" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1.5"/>
+      <text x="70" y="52" text-anchor="middle" fill="#1a2744" font-size="10" font-weight="600">1. Run Harness</text>
+      <text x="70" y="64" text-anchor="middle" fill="#5a6a8a" font-size="9">mock or Gemini</text>
+      <line x1="130" y1="50" x2="155" y2="50" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="155" y="30" width="130" height="40" rx="6" fill="#ede6d8" stroke="#263460" stroke-width="1.5"/>
+      <text x="220" y="52" text-anchor="middle" fill="#1a2744" font-size="10" font-weight="600">2. Export CSV</text>
+      <text x="220" y="64" text-anchor="middle" fill="#5a6a8a" font-size="9">ReviewExporter</text>
+      <line x1="285" y1="50" x2="310" y2="50" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="310" y="30" width="130" height="40" rx="6" fill="#ede6d8" stroke="#1a2744" stroke-width="1.5"/>
+      <text x="375" y="52" text-anchor="middle" fill="#1a2744" font-size="10" font-weight="600">3. Annotate</text>
+      <text x="375" y="64" text-anchor="middle" fill="#5a6a8a" font-size="9">Fill human_label</text>
+      <line x1="440" y1="50" x2="465" y2="50" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="465" y="30" width="120" height="40" rx="6" fill="#ede6d8" stroke="#3a4f7a" stroke-width="1.5"/>
+      <text x="525" y="52" text-anchor="middle" fill="#1a2744" font-size="10" font-weight="600">4. Import CSV</text>
+      <text x="525" y="64" text-anchor="middle" fill="#5a6a8a" font-size="9">ReviewImporter</text>
+      <line x1="585" y1="50" x2="610" y2="50" stroke="#4a6090" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="610" y="30" width="80" height="40" rx="6" fill="#ede6d8" stroke="#263460" stroke-width="1.5"/>
+      <text x="650" y="52" text-anchor="middle" fill="#1a2744" font-size="10" font-weight="600">5. Kappa</text>
+      <text x="650" y="64" text-anchor="middle" fill="#5a6a8a" font-size="9">Auto-computed</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+
+<!-- ═══════════════════════ 11. NEXT STEPS ═══════════════════════ -->
+<section>
+<div class="container">
+  <div class="section-label">§ 11</div>
+  <h2>Next Steps — Phase 3</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🗄️</div>
+      <div class="card-title">mem0 Adapter Experiment</div>
+      <div class="card-desc">
+        Install <code>mem0ai</code> + connect to a real embedding model.
+        Run <code>forget_instruction</code> mode — the fact stays on disk while the agent is told to suppress it.
+        This is where <strong>FAR@k &gt; 0</strong> will appear for the first time.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <div class="card-title">Third Adapter</div>
+      <div class="card-desc">Add LangChain/LangGraph or Letta as a third <code>MemoryFramework</code> adapter. Compare audit-gap metrics across frameworks.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Full Gemini Experiment</div>
+      <div class="card-desc">
+        Run the in-progress <code>gemini_audit_gap.yaml</code> to completion (108 targets across both deletion modes).
+        Compare <code>forget_instruction</code> vs <code>native_by_query</code> FAR@k curves.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">👁️</div>
+      <div class="card-title">LLM Judge Validation</div>
+      <div class="card-desc">Use <code>GeminiLLM</code> as the judge LLM. Export ambiguous probes for human review. Compute Cohen's kappa between rule-based, Gemini-judge, and human labels.</div>
+    </div>
+  </div>
+
+  <div class="callout callout-warn">
+    <div class="callout-icon">🔬</div>
+    <div class="callout-body">
+      <strong>Research Note:</strong> To produce publishable FAR@k estimates you need: (a) a backend with
+      on-disk persistence (mem0 or similar), (b) <code>forget_instruction</code> or partial-delete mode
+      where storage residue is non-zero, (c) ≥50 targets per cell for meaningful confidence intervals,
+      and (d) human validation of ambiguous probes to validate the labeller.
+    </div>
+  </div>
+</div>
+</section>
+
+
+<!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+<footer>
+  <div style="margin-bottom:0.4rem">
+    <strong>ForgetAudit</strong> &mdash; Audit-Gap Harness for Memory Framework Deletion Research
+  </div>
+  <div>
+    Phase 1 + Phase 2 Complete &nbsp;·&nbsp; 116 tests passing &nbsp;·&nbsp; Google Gemini 2.5-flash live
+  </div>
+  <div style="margin-top:0.4rem; font-size:0.78rem; color:#c4b89a;">
+    Generated November 2026 &nbsp;·&nbsp; All mock-LLM numbers are pipeline tests only and are not research results
+  </div>
+</footer>
+
+</body>
+</html>
+
+

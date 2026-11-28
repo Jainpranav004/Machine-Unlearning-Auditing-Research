@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 results/*
 !results/.gitkeep
+
+# secrets — never commit these
+.env
+*.env
+.env.*

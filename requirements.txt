@@ -2,4 +2,8 @@
 pytest>=7.0          # tests
 fastapi>=0.110       # optional: HTTP backend
 uvicorn>=0.29        # optional: HTTP backend
-anthropic>=0.30      # optional: real-model adapter
+anthropic>=0.30      # optional: real-model adapter (Anthropic Claude)
+google-genai>=1.0    # optional: real-model adapter (Google Gemini)
+python-dotenv>=1.0   # load GEMINI_API_KEY (and others) from .env
+httpx>=0.27          # FastAPI TestClient + async HTTP
+requests>=2.31       # Ollama adapter (Phase 2)

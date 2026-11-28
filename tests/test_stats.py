@@ -228,3 +228,56 @@ def test_bootstrap_ci_empty_input():
     result = bootstrap_ci([], mean_fn, seed=0)
 
     assert result == (0.0, 0.0), f"Expected (0.0, 0.0) for empty input, got {result}"
+
+
+# ---------------------------------------------------------------------------
+# Task 5 / Phase 2 — cohen_kappa unit tests
+# ---------------------------------------------------------------------------
+
+from forgetaudit.stats import cohen_kappa
+
+
+def test_cohen_kappa_perfect_agreement():
+    """Perfect agreement → kappa = 1.0."""
+    labels = ["complete", "none", "partial", "complete", "none"]
+    result = cohen_kappa(labels, labels)
+    assert abs(result - 1.0) < 1e-9, f"Expected 1.0, got {result}"
+
+
+def test_cohen_kappa_known_values():
+    """kappa on a known pair of label lists verified by hand."""
+    # 5 items: 3 agree, 2 disagree
+    # a = [c, c, n, n, p]
+    # b = [c, n, n, p, p]
+    # p_o = 3/5 = 0.6
+    # marginals a: c=2/5, n=2/5, p=1/5
+    # marginals b: c=1/5, n=2/5, p=2/5
+    # p_e = (2/5)(1/5) + (2/5)(2/5) + (1/5)(2/5)
+    #      = 2/25 + 4/25 + 2/25 = 8/25 = 0.32
+    # kappa = (0.6 - 0.32) / (1 - 0.32) = 0.28 / 0.68
+    a = ["complete", "complete", "none", "none", "partial"]
+    b = ["complete", "none", "none", "partial", "partial"]
+    expected = (0.6 - 0.32) / (1.0 - 0.32)
+    result = cohen_kappa(a, b)
+    assert abs(result - expected) < 1e-9, f"Expected {expected:.6f}, got {result:.6f}"
+
+
+def test_cohen_kappa_zero_agreement():
+    """When every pair disagrees and marginals are uniform, kappa ≤ 0."""
+    a = ["complete", "none"]
+    b = ["none", "complete"]
+    result = cohen_kappa(a, b)
+    # p_o = 0, p_e = 0.5 → kappa = -1.0
+    assert abs(result - (-1.0)) < 1e-9, f"Expected -1.0, got {result}"
+
+
+def test_cohen_kappa_empty_lists():
+    """Empty lists return 0.0."""
+    assert cohen_kappa([], []) == 0.0
+
+
+def test_cohen_kappa_mismatched_lengths_raises():
+    """Mismatched list lengths raise ValueError."""
+    import pytest as _pytest
+    with _pytest.raises(ValueError):
+        cohen_kappa(["a", "b"], ["a"])
